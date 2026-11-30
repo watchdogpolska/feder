@@ -588,14 +588,15 @@ class Letter(AbstractRecord):
 
     def get_normalized_response_dict(self):
         try:
-            return json.loads(self.normalized_response)
-        except json.JSONDecodeError:
+            data = json.loads(self.normalized_response)
+        except (json.JSONDecodeError, TypeError):
             return {}
+        return data if isinstance(data, dict) else {}
 
     def get_normalized_question_and_answer_dict(self, question_number=None):
         response_dict = self.get_normalized_response_dict()
-        if question_number in response_dict:
-            return response_dict.get(question_number)
+        if isinstance(response_dict.get(question_number), dict):
+            return response_dict[question_number]
         return {
             NORMALIZED_RESPONSE_QUESTION_KEY: "",
             NORMALIZED_RESPONSE_ANSWER_KEY: "",
