@@ -832,8 +832,10 @@ class MonitoringResponsesReportView(View):
             # Do not mutate the original input dict
             base_row = dict(source_row)
             questions = base_row.pop("normalized_response", {}) or {}
-            if questions:
+            if questions and isinstance(questions, dict):
                 for key, question_data in questions.items():
+                    if not isinstance(question_data, dict):
+                        question_data = {NORMALIZED_RESPONSE_ANSWER_KEY: question_data}
                     row_data = dict(base_row)
                     row_data["question_no"] = key
                     row_data["question"] = question_data.get(

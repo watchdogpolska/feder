@@ -110,6 +110,23 @@ class CaseDetailViewTestCase(ObjectMixin, PermissionStatusMixin, TestCase):
         response = self.client.get(self.get_url())
         self.assertContains(response, "A!")
 
+    def test_normalized_answer_with_non_dict_values(self):
+        IncomingLetterFactory(
+            record__case=self.case,
+            normalized_response='{"1": "Bare answer", "2": {"Odpowiedź": "<b>x</b>"}}',
+        )
+        response = self.client.get(self.get_url())
+        self.assertContains(response, "Bare answer")
+        self.assertContains(response, "&lt;b&gt;x&lt;/b&gt;")
+
+    def test_normalized_answer_not_a_json_object(self):
+        IncomingLetterFactory(
+            record__case=self.case,
+            normalized_response='["A!", "B!"]',
+        )
+        response = self.client.get(self.get_url())
+        self.assertEqual(response.status_code, 200)
+
     def test_contains_letter(self):
         letter = IncomingLetterFactory(record__case=self.case)
         response = self.client.get(self.get_url())

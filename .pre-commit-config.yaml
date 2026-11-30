@@ -26,20 +26,17 @@ repos:
       hooks:
           - id: pyupgrade
             args:
-                - --py310-plus
+                - --py313-plus
     - repo: https://github.com/pycqa/isort
       rev: 10.0.0b3
       hooks:
           - id: isort
             args:
-                - --profile
-                - black
-                - --line-length=88
                 - --filter-files
                 - --skip-glob
                 - "**/migrations/*.py"
     - repo: https://github.com/sirosen/check-jsonschema
-      rev: 0.39.0
+      rev: 0.40.0
       hooks:
           - id: check-github-workflows
           - id: check-readthedocs
@@ -62,4 +59,4 @@ repos:
       hooks:
           - id: flake8
             args:
-                - --config=./setup.cfg
+                - --config=./.flake8

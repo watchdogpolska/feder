@@ -51,6 +51,10 @@
 {% if show_donate_popup_flag %}
     {% include 'donate_popup.html' %}
 {% endif %}
+{% show_fundraiser_popup as show_fundraiser_popup_flag %}
+{% if show_fundraiser_popup_flag %}
+    {% include 'fundraiser_popup.html' %}
+{% endif %}
 
 {% include '_navbar.html' %}
 

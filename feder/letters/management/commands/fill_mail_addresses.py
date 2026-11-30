@@ -22,7 +22,10 @@ class Command(BaseCommand):
     #     )
 
     def handle(self, *args, **options):
-        last_letter = Letter.objects.all().order_by("id").last().id
+        last_letter = Letter.objects.order_by("id").values_list("id", flat=True).last()
+        if last_letter is None:
+            print("No letters to process.")
+            return
         start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print(f"Started {start_time}")
         for letter in Letter.objects.all().order_by("id"):
