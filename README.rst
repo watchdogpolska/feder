@@ -1,5 +1,6 @@
- .. image:: https://coveralls.io/repos/watchdogpolska/feder/badge.svg?branch=master&service=github
-    :target: https://coveralls.io/github/watchdogpolska/feder?branch=master
+ .. image:: https://codecov.io/gh/watchdogpolska/feder/branch/develop/graph/badge.svg
+    :target: https://codecov.io/gh/watchdogpolska/feder
+    :alt: Codecov
 
  .. image:: https://github.com/watchdogpolska/feder/workflows/Python%20package/badge.svg
     :target: https://github.com/watchdogpolska/feder/actions?workflow=Python+package

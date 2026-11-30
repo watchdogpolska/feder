@@ -48,9 +48,6 @@ fulltest: check test e2e
 coverage_html:
 	docker compose run web coverage html
 
-coverage_send:
-	docker compose run -e GITHUB_ACTIONS -e GITHUB_REF -e GITHUB_SHA -e GITHUB_HEAD_REF -e GITHUB_REPOSITORY -e GITHUB_RUN_ID -e GITHUB_TOKEN -e COVERALLS_REPO_TOKEN web coveralls
-
 wait_web: wait_mysql
 
 wait_mysql:
