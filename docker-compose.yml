@@ -19,7 +19,7 @@ services:
       MYSQL_ROOT_PASSWORD: "password"
       MYSQL_DATABASE: feder # feder_copy
     volumes:
-      - mysql-data:/var/lib/mysql
+      - ./data_db:/var/lib/mysql
 
   gulp:
     build:
@@ -140,7 +140,6 @@ services:
   #     - web
 
 volumes:
-  mysql-data:
   maildump_data:
 
 networks:
