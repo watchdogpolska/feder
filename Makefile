@@ -48,9 +48,6 @@ fulltest: check test e2e
 coverage_html:
 	docker compose run web coverage html
 
-coverage_send:
-	docker compose run -e GITHUB_ACTIONS -e GITHUB_REF -e GITHUB_SHA -e GITHUB_HEAD_REF -e GITHUB_REPOSITORY -e GITHUB_RUN_ID -e GITHUB_TOKEN -e COVERALLS_REPO_TOKEN web coveralls
-
 wait_web: wait_mysql
 
 wait_mysql:
@@ -65,6 +62,9 @@ lint: # lint currently staged files
 
 lint-all: # lint all files in repository
 	docker compose run --remove-orphans web pre-commit run --all-files
+
+check-python-versions: # verify all pinned Python versions match
+	./.contrib/check_python_versions.sh
 
 check: wait_mysql
 	docker compose run --remove-orphans web python manage.py makemigrations --check

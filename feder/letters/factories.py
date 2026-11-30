@@ -37,7 +37,9 @@ class MailField(FileField):
     DEFAULT_FILENAME = "data.eml"
 
     def _make_data(self, params):
-        return params.get("data", get_email(**params).as_string().encode("utf-8"))
+        if "data" in params:
+            return params["data"]
+        return get_email(**params).as_string().encode("utf-8")
 
 
 class FileTextField(FileField):

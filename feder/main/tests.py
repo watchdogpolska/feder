@@ -1,3 +1,7 @@
+from datetime import datetime
+from unittest import mock
+from zoneinfo import ZoneInfo
+
 from allauth.socialaccount.models import SocialApp
 from django.contrib.auth.models import Permission
 from django.contrib.sites.models import Site
@@ -7,6 +11,7 @@ from django.urls import reverse
 from guardian.shortcuts import assign_perm
 
 import feder
+from feder.main.templatetags.feder_tags import show_fundraiser_popup
 from feder.users.factories import UserFactory
 
 
@@ -129,6 +134,36 @@ class HomeViewTestCase(TestCase):
         response = self.client.get(reverse("home"))
         app_version = feder.get_version()
         self.assertContains(response, app_version)
+
+
+class FundraiserPopupTestCase(TestCase):
+    NOW = "feder.main.templatetags.feder_tags.timezone.now"
+    WARSAW = ZoneInfo("Europe/Warsaw")
+
+    def test_shown_until_end_of_2026(self):
+        last_moment = datetime(2026, 12, 31, 23, 59, 59, tzinfo=self.WARSAW)
+        with mock.patch(self.NOW, return_value=last_moment):
+            self.assertTrue(show_fundraiser_popup())
+
+    def test_hidden_from_2027(self):
+        first_moment = datetime(2027, 1, 1, 0, 0, 0, tzinfo=self.WARSAW)
+        with mock.patch(self.NOW, return_value=first_moment):
+            self.assertFalse(show_fundraiser_popup())
+
+    def test_rendered_on_page_before_end(self):
+        now = datetime(2026, 12, 1, 12, 0, tzinfo=self.WARSAW)
+        with mock.patch(self.NOW, return_value=now):
+            response = self.client.get(reverse("home"))
+        self.assertContains(response, 'id="wdfp"')
+        self.assertContains(response, "https://zrzutka.pl/z/fedrowanie")
+        self.assertContains(response, "js/fundraiser_popup.js")
+
+    def test_not_rendered_on_page_after_end(self):
+        now = datetime(2027, 1, 2, 12, 0, tzinfo=self.WARSAW)
+        with mock.patch(self.NOW, return_value=now):
+            response = self.client.get(reverse("home"))
+        self.assertNotContains(response, 'id="wdfp"')
+        self.assertNotContains(response, "js/fundraiser_popup.js")
 
 
 class FederBaseTests(TestCase):
