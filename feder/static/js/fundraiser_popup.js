@@ -26,7 +26,7 @@
   if (typeof CONFIG.raised === "number") {
     var pct = Math.max(
       0,
-      Math.min(100, Math.round((CONFIG.raised / CONFIG.goal) * 100)),
+      Math.min(100, Math.round((CONFIG.raised / CONFIG.goal) * 100))
     );
     var fmt = function (n) {
       return n.toLocaleString("pl-PL") + " zł";
