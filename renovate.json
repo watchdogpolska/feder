@@ -10,15 +10,14 @@
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"
   ],
-    "ignorePaths": [
-      "**/node_modules/**",
-      "**/bower_components/**"
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**"
   ],
   "enabledManagers": [
     "dockerfile",
     "github-actions",
     "pip_requirements",
-    "pip_setup",
     "npm"
   ],
   "minimumReleaseAge": "7 days",
@@ -28,9 +27,7 @@
         "pip_requirements"
       ],
       "matchFileNames": [
-        "requirements/local.txt",
-        "requirements/test.txt",
-        "requirements/doc.txt"
+        "requirements/dev.txt"
       ],
       "groupName": "non-production-dependencies"
     },
