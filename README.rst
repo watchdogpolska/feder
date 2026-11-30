@@ -5,6 +5,9 @@
  .. image:: https://github.com/watchdogpolska/feder/workflows/Python%20package/badge.svg
     :target: https://github.com/watchdogpolska/feder/actions?workflow=Python+package
 
+ .. image:: https://github.com/watchdogpolska/feder/actions/workflows/codeql.yml/badge.svg?branch=master
+    :target: https://github.com/watchdogpolska/feder/actions/workflows/codeql.yml
+
  .. image:: https://img.shields.io/github/license/watchdogpolska/feder.svg
 
  .. image:: https://david-dm.org/watchdogpolska/feder/dev-status.svg
