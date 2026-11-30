@@ -171,6 +171,12 @@ class FillMailAddressesTestCase(TempMediaRootMixin, TestCase):
         )
 
 
+class FillMailAddressesEmptyDatabaseTestCase(TestCase):
+    def test_no_letters(self):
+        output = run_command("fill_mail_addresses")
+        self.assertEqual(output.strip(), "No letters to process.")
+
+
 class FindOrphanedAttachmentsTestCase(TempMediaRootMixin, TestCase):
     def test_reports_and_deletes_orphans(self):
         attachment = AttachmentFactory()
