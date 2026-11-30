@@ -9,3 +9,6 @@ exclude = '''
     | bower_components
 )/
 '''
+
+[tool.isort]
+profile = "black"

@@ -32,9 +32,6 @@ repos:
       hooks:
           - id: isort
             args:
-                - --profile
-                - black
-                - --line-length=88
                 - --filter-files
                 - --skip-glob
                 - "**/migrations/*.py"
