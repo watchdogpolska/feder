@@ -8,7 +8,17 @@ on:
   pull_request:
 
 jobs:
+  # Fails fast if the Python version pinned in different places drifts apart.
+  # The check itself lives in .contrib/check_python_versions.sh.
+  python_version_check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify all pinned Python versions match
+        run: make check-python-versions
+
   django_build_and_test:
+    needs: python_version_check
     runs-on: ubuntu-latest
 #     strategy:
 #       matrix:
