@@ -604,9 +604,22 @@ class Letter(AbstractRecord):
 
     def set_normalized_answer_category(self, question_number, answer_category):
         response_dict = self.get_normalized_response_dict()
-        response_dict[question_number][
-            NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY
-        ] = answer_category
+        entry = response_dict.get(question_number)
+        if not isinstance(entry, dict):
+            # The LLM sometimes returns a bare answer instead of a
+            # question/answer dict, or omits the question entirely.
+            logger.warning(
+                "Letter pk=%s: normalized response entry %r is %s, normalizing it.",
+                self.pk,
+                question_number,
+                "missing" if entry is None else "not a dict",
+            )
+            entry = {
+                NORMALIZED_RESPONSE_QUESTION_KEY: "",
+                NORMALIZED_RESPONSE_ANSWER_KEY: "" if entry is None else entry,
+            }
+            response_dict[question_number] = entry
+        entry[NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY] = answer_category
         self.normalized_response = json.dumps(response_dict)
         self.save()
 

@@ -288,6 +288,47 @@ class NormalizedResponseTestCase(TestCase):
         self.assertIn("<table", html)
         self.assertIn("Question?", html)
 
+    def test_set_category_wraps_bare_answer(self):
+        letter = IncomingLetterFactory(
+            normalized_response=json.dumps({"1": "Bare answer"})
+        )
+        letter.set_normalized_answer_category("1", "Category A")
+        letter.refresh_from_db()
+        self.assertEqual(
+            json.loads(letter.normalized_response)["1"],
+            {
+                NORMALIZED_RESPONSE_QUESTION_KEY: "",
+                NORMALIZED_RESPONSE_ANSWER_KEY: "Bare answer",
+                NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY: "Category A",
+            },
+        )
+
+    def test_set_category_adds_missing_question(self):
+        letter = IncomingLetterFactory(normalized_response=json.dumps(self.RESPONSE))
+        letter.set_normalized_answer_category("2", "Category B")
+        letter.refresh_from_db()
+        data = json.loads(letter.normalized_response)
+        self.assertEqual(data["1"], self.RESPONSE["1"])
+        self.assertEqual(
+            data["2"],
+            {
+                NORMALIZED_RESPONSE_QUESTION_KEY: "",
+                NORMALIZED_RESPONSE_ANSWER_KEY: "",
+                NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY: "Category B",
+            },
+        )
+
+    def test_set_category_on_invalid_json(self):
+        letter = IncomingLetterFactory(normalized_response="not json")
+        letter.set_normalized_answer_category("1", "Category C")
+        letter.refresh_from_db()
+        self.assertEqual(
+            json.loads(letter.normalized_response)["1"][
+                NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY
+            ],
+            "Category C",
+        )
+
     def test_set_normalized_answer_category(self):
         letter = IncomingLetterFactory(normalized_response=json.dumps(self.RESPONSE))
         letter.set_normalized_answer_category("1", "Category A")
