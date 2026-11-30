@@ -62,4 +62,4 @@ repos:
       hooks:
           - id: flake8
             args:
-                - --config=./setup.cfg
+                - --config=./.flake8
