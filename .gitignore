@@ -30,6 +30,7 @@ pip-log.txt
 
 # Unit test / coverage reports
 .coverage
+coverage.xml
 .tox
 nosetests.xml
 htmlcov/
@@ -71,3 +72,7 @@ logs/*
 # temporary bs3->bs5 migration files
 redesign-v2/
 redesign/
+
+# local database data (contents ignored, folder kept)
+data_db/*
+!data_db/.gitkeep

@@ -1,10 +1,13 @@
+from datetime import datetime
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from bleach.sanitizer import Cleaner
 from django import template
 from django.conf import settings
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.safestring import mark_safe
 
 from feder import get_version
@@ -93,6 +96,20 @@ def show_donate_popup():
     if (1 <= now.month <= 4) or (now.month == 5 and now.day in [1, 2]):
         return True
     return False
+
+
+# Fedrowanie zrzutka.pl fundraiser runs until Dec 31, 2026 (Europe/Warsaw).
+FUNDRAISER_POPUP_END = datetime(2027, 1, 1, tzinfo=ZoneInfo("Europe/Warsaw"))
+
+
+@register.simple_tag
+def show_fundraiser_popup():
+    """
+    show_fundraiser_popup tag used to render the Fedrowanie fundraiser popup
+    until the end of 2026. Per-visitor rules (delay, 7-day snooze) are in
+    js/fundraiser_popup.js.
+    """
+    return timezone.now() < FUNDRAISER_POPUP_END
 
 
 @register.filter
