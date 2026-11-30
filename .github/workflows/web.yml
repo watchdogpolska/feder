@@ -7,6 +7,11 @@ on:
       - develop
   pull_request:
 
+# Jobs only check out the repo and upload coverage with CODECOV_TOKEN;
+# GITHUB_TOKEN needs no write access.
+permissions:
+  contents: read
+
 jobs:
   # Fails fast if the Python version pinned in different places drifts apart.
   # The check itself lives in .contrib/check_python_versions.sh.
