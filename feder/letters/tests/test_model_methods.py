@@ -6,7 +6,6 @@ from unittest import mock
 import requests
 from django.core import mail
 from django.core.exceptions import ValidationError
-from django.core.files.base import ContentFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -48,12 +47,6 @@ def eml_bytes(to="recipient@example.com", cc=None):
     if cc:
         msg["Cc"] = cc
     return msg.as_bytes()
-
-
-def eml_file(data):
-    # MailField ignores eml__data (it builds get_email(**params) eagerly),
-    # so custom eml content is passed as a ready file instead.
-    return ContentFile(data, name="message.eml")
 
 
 class LetterQuerySetTestCase(TestCase):
@@ -193,7 +186,7 @@ class LetterRecipientsTestCase(TestCase):
 
     def test_plain_eml_to_and_cc(self):
         letter = IncomingLetterFactory(
-            eml=eml_file(eml_bytes(to="A <a@example.com>", cc="b@example.com, c@x.org"))
+            eml__data=eml_bytes(to="A <a@example.com>", cc="b@example.com, c@x.org")
         )
         self.assertEqual(
             letter.get_recipients(), ["a@example.com", "b@example.com", "c@x.org"]
@@ -201,14 +194,14 @@ class LetterRecipientsTestCase(TestCase):
 
     def test_gzipped_eml(self):
         letter = IncomingLetterFactory(
-            eml=eml_file(gzip.compress(eml_bytes(to="gz@example.com")))
+            eml__data=gzip.compress(eml_bytes(to="gz@example.com"))
         )
         self.assertEqual(letter.get_recipients(), ["gz@example.com"])
 
     def test_allowed_recipient(self):
         DomainFactory(name="allowed.example")
-        allowed = IncomingLetterFactory(eml=eml_file(eml_bytes(to="x@allowed.example")))
-        other = IncomingLetterFactory(eml=eml_file(eml_bytes(to="x@other.example")))
+        allowed = IncomingLetterFactory(eml__data=eml_bytes(to="x@allowed.example"))
+        other = IncomingLetterFactory(eml__data=eml_bytes(to="x@other.example"))
         invalid = LetterFactory(email_to="not-an-email@")
         self.assertTrue(allowed.allowed_recipient)
         self.assertFalse(other.allowed_recipient)
@@ -220,9 +213,7 @@ class LetterSpamCheckTestCase(TestCase):
         DomainFactory(name="allowed.example")
 
     def make_letter(self, email_from, to="x@allowed.example"):
-        return IncomingLetterFactory(
-            email_from=email_from, eml=eml_file(eml_bytes(to=to))
-        )
+        return IncomingLetterFactory(email_from=email_from, eml__data=eml_bytes(to=to))
 
     def assertSpamStatus(self, letter, status):
         letter.spam_check()
