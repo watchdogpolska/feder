@@ -224,7 +224,7 @@ class MonitoringReportTestCase(ObjectMixin, PermissionStatusMixin, TestCase):
         letter = IncomingLetterFactory(record__case=case)
         response = self.client.get(self.get_url())
         self.assertContains(response, gettext("last received letter date"))
-        self.assertContains(response, date_format(letter.created))
+        self.assertContains(response, date_format(timezone.localtime(letter.created)))
 
 
 class IncomingParcelFactory:
