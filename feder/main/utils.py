@@ -9,6 +9,7 @@ from django.contrib.sites.shortcuts import get_current_site
 from django.db.models.expressions import RawSQL
 from django.forms.models import model_to_dict
 from django.utils.encoding import force_str
+from django.utils.html import escape
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
@@ -108,26 +109,36 @@ def get_email_domain(email: str) -> str:
 
 
 def render_normalized_response_html_table(normalized_response):
+    try:
+        data = json.loads(normalized_response)
+    except (json.JSONDecodeError, TypeError):
+        logger.warning(f"Normalized response is not valid JSON: {normalized_response}")
+        return mark_safe(_("<p>Normalized response is not valid JSON.</p>"))
+    if not isinstance(data, dict):
+        logger.warning(
+            f"Normalized response is not a JSON object: {normalized_response}"
+        )
+        return mark_safe(_("<p>Normalized response has unexpected format.</p>"))
+
     html = "<table class='table table-bordered compact'>\n"
     html += (
         f"<tr><th>Nr</th><th>{NORMALIZED_RESPONSE_QUESTION_KEY}</th>"
         + f"<th>{NORMALIZED_RESPONSE_ANSWER_KEY}</th>"
         + f"<th>{NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY}</th></tr>\n"
     )
-    try:
-        for key, subdict in json.loads(normalized_response).items():
-            html += (
-                f"<tr><td>{key}</td>"
-                + f"<td>{subdict.get(NORMALIZED_RESPONSE_QUESTION_KEY, '')}</td>"
-                + f"<td>{subdict.get(NORMALIZED_RESPONSE_ANSWER_KEY, '')}</td>"
-                + f"<td>{subdict.get(NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY, '')}"
-                + "</td></tr>\n"
-            )
-        html += "</table>"
-        return mark_safe(html)
-    except json.JSONDecodeError:
-        logger.warning(f"Normalized response is not valid JSON: {normalized_response}")
-        return mark_safe(_("<p>Normalized response is not valid JSON.</p>"))
+    for key, subdict in data.items():
+        if not isinstance(subdict, dict):
+            # LLM sometimes returns a bare answer instead of a question/answer dict
+            subdict = {NORMALIZED_RESPONSE_ANSWER_KEY: subdict}
+        question = escape(subdict.get(NORMALIZED_RESPONSE_QUESTION_KEY, ""))
+        answer = escape(subdict.get(NORMALIZED_RESPONSE_ANSWER_KEY, ""))
+        category = escape(subdict.get(NORMALIZED_RESPONSE_ANSWER_CATEGORY_KEY, ""))
+        html += (
+            f"<tr><td>{escape(key)}</td><td>{question}</td>"
+            + f"<td>{answer}</td><td>{category}</td></tr>\n"
+        )
+    html += "</table>"
+    return mark_safe(html)
 
 
 class PaginatedCSVStreamingRenderer(CSVStreamingRenderer):

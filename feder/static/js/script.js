@@ -5393,8 +5393,8 @@ var htmx = (function() {
  */
 ;
 /*!
-  * Bootstrap v5.3.8 (https://getbootstrap.com/)
-  * Copyright 2011-2025 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
+  * Bootstrap v5.3.9 (https://getbootstrap.com/)
+  * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
   */
 (function (global, factory) {
@@ -5463,9 +5463,11 @@ var htmx = (function() {
   const TRANSITION_END = 'transitionend';
 
   /**
-   * Properly escape IDs selectors to handle weird IDs
-   * @param {string} selector
-   * @returns {string}
+   * Properly escapes ID selectors to handle special characters in IDs
+   * (e.g. forward slashes, periods) so that they work with `document.querySelector`.
+   *
+   * @param {string} selector the selector to escape
+   * @returns {string} the escaped selector
    */
   const parseSelector = selector => {
     if (selector && window.CSS && window.CSS.escape) {
@@ -5543,7 +5545,7 @@ var htmx = (function() {
       return false;
     }
     const elementIsVisible = getComputedStyle(element).getPropertyValue('visibility') === 'visible';
-    // Handle `details` element as its content may falsie appear visible when it is closed
+    // Handle `details` element as its content may falsely appear visible when it is closed
     const closedDetails = element.closest('details:not([open])');
     if (!closedDetails) {
       return elementIsVisible;
@@ -5594,10 +5596,10 @@ var htmx = (function() {
   const noop = () => {};
 
   /**
-   * Trick to restart an element's animation
+   * Trick to restart an element's animation by forcing a reflow.
    *
-   * @param {HTMLElement} element
-   * @return void
+   * @param {HTMLElement} element the element whose animation should be restarted
+   * @returns {void}
    *
    * @see https://www.harrytheo.com/blog/2021/02/restart-a-css-animation-with-javascript/#restarting-a-css-animation
    */
@@ -5675,11 +5677,11 @@ var htmx = (function() {
   /**
    * Return the previous/next element of a list.
    *
-   * @param {array} list    The list of elements
-   * @param activeElement   The active element
-   * @param shouldGetNext   Choose to get next or previous element
-   * @param isCycleAllowed
-   * @return {Element|elem} The proper element
+   * @param {Element[]} list the list of elements to traverse
+   * @param {Element} activeElement the currently active element
+   * @param {boolean} shouldGetNext whether to return the next element (`true`) or the previous one (`false`)
+   * @param {boolean} isCycleAllowed whether to cycle back to the opposite end of the list when reaching the boundary
+   * @returns {Element} the appropriate previous/next element from the list
    */
   const getNextActiveElement = (list, activeElement, shouldGetNext, isCycleAllowed) => {
     const listLength = list.length;
@@ -6041,7 +6043,7 @@ var htmx = (function() {
    * Constants
    */
 
-  const VERSION = '5.3.8';
+  const VERSION = '5.3.9';
 
   /**
    * Class definition
@@ -6399,6 +6401,7 @@ var htmx = (function() {
         return;
       }
       this._config = this._getConfig(config);
+      this._startX = 0;
       this._deltaX = 0;
       this._supportPointerEvents = Boolean(window.PointerEvent);
       this._initEvents();
@@ -6422,23 +6425,24 @@ var htmx = (function() {
 
     // Private
     _start(event) {
+      this._deltaX = 0;
       if (!this._supportPointerEvents) {
-        this._deltaX = event.touches[0].clientX;
+        this._startX = event.touches[0].clientX;
         return;
       }
       if (this._eventIsPointerPenTouch(event)) {
-        this._deltaX = event.clientX;
+        this._startX = event.clientX;
       }
     }
     _end(event) {
       if (this._eventIsPointerPenTouch(event)) {
-        this._deltaX = event.clientX - this._deltaX;
+        this._deltaX = event.clientX - this._startX;
       }
       this._handleSwipe();
       execute(this._config.endCallback);
     }
     _move(event) {
-      this._deltaX = event.touches && event.touches.length > 1 ? 0 : event.touches[0].clientX - this._deltaX;
+      this._deltaX = event.touches && event.touches.length > 1 ? 0 : event.touches[0].clientX - this._startX;
     }
     _handleSwipe() {
       const absDeltaX = Math.abs(this._deltaX);
@@ -6695,8 +6699,10 @@ var htmx = (function() {
         return;
       }
       const activeIndicator = SelectorEngine.findOne(SELECTOR_ACTIVE, this._indicatorsElement);
-      activeIndicator.classList.remove(CLASS_NAME_ACTIVE$2);
-      activeIndicator.removeAttribute('aria-current');
+      if (activeIndicator) {
+        activeIndicator.classList.remove(CLASS_NAME_ACTIVE$2);
+        activeIndicator.removeAttribute('aria-current');
+      }
       const newActiveIndicator = SelectorEngine.findOne(`[data-bs-slide-to="${index}"]`, this._indicatorsElement);
       if (newActiveIndicator) {
         newActiveIndicator.classList.add(CLASS_NAME_ACTIVE$2);
@@ -8863,12 +8869,6 @@ var htmx = (function() {
       return instance;
     };
   }
-  var createPopper$2 = /*#__PURE__*/popperGenerator(); // eslint-disable-next-line import/no-unused-modules
-
-  var defaultModifiers$1 = [eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1];
-  var createPopper$1 = /*#__PURE__*/popperGenerator({
-    defaultModifiers: defaultModifiers$1
-  }); // eslint-disable-next-line import/no-unused-modules
 
   var defaultModifiers = [eventListeners, popperOffsets$1, computeStyles$1, applyStyles$1, offset$1, flip$1, preventOverflow$1, arrow$1, hide$1];
   var createPopper = /*#__PURE__*/popperGenerator({
@@ -8891,8 +8891,6 @@ var htmx = (function() {
     clippingParents,
     computeStyles: computeStyles$1,
     createPopper,
-    createPopperBase: createPopper$2,
-    createPopperLite: createPopper$1,
     detectOverflow,
     end,
     eventListeners,
@@ -9095,7 +9093,7 @@ var htmx = (function() {
     }
     _createPopper() {
       if (typeof Popper === 'undefined') {
-        throw new TypeError('Bootstrap\'s dropdowns require Popper (https://popper.js.org/docs/v2/)');
+        throw new TypeError('Bootstrap\'s dropdowns require Popper (https://github.com/floating-ui/popper-docs/blob/main/docs/v2/index.md)');
       }
       let referenceElement = this._element;
       if (this._config.reference === 'parent') {
@@ -10459,7 +10457,7 @@ var htmx = (function() {
   class Tooltip extends BaseComponent {
     constructor(element, config) {
       if (typeof Popper === 'undefined') {
-        throw new TypeError('Bootstrap\'s tooltips require Popper (https://popper.js.org/docs/v2/)');
+        throw new TypeError('Bootstrap\'s tooltips require Popper (https://github.com/floating-ui/popper-docs/blob/main/docs/v2/index.md)');
       }
       super(element, config);
 
@@ -10807,6 +10805,16 @@ var htmx = (function() {
     }
     _getConfig(config) {
       const dataAttributes = Manipulator.getDataAttributes(this._element);
+
+      // Read text attributes without coercing their values.
+      const title = this._element.getAttribute('data-bs-title');
+      const content = this._element.getAttribute('data-bs-content');
+      if (title !== null) {
+        dataAttributes.title = title;
+      }
+      if (content !== null) {
+        dataAttributes.content = content;
+      }
       for (const dataAttribute of Object.keys(dataAttributes)) {
         if (DISALLOWED_ATTRIBUTES.has(dataAttribute)) {
           delete dataAttributes[dataAttribute];
@@ -11082,7 +11090,7 @@ var htmx = (function() {
       // unregister any previous listeners
       EventHandler.off(this._config.target, EVENT_CLICK);
       EventHandler.on(this._config.target, EVENT_CLICK, SELECTOR_TARGET_LINKS, event => {
-        const observableSection = this._observableSections.get(event.target.hash);
+        const observableSection = this._observableSections.get(event.delegateTarget.hash);
         if (observableSection) {
           event.preventDefault();
           const root = this._rootElement || window;
@@ -11705,7 +11713,7 @@ var htmx = (function() {
 }));
 //# sourceMappingURL=bootstrap.bundle.js.map
 ;
-/*! DataTables 3.1.4
+/*! DataTables 3.1.5
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -11717,9 +11725,6 @@ var htmx = (function() {
 		});
 	}
 	else if (typeof exports === 'object') {
-		// CommonJS
-		var cjsRequires = function (root) {		};
-
 		if (typeof window === 'undefined') {
 			module.exports = function (root) {
 				if (! root) {
@@ -11727,13 +11732,11 @@ var htmx = (function() {
 					// root. This will give an error otherwise
 					root = window;
 				}
-
-				cjsRequires(root);
+				
 				return factory(root, root.document);
 			};
 		}
 		else {
-			cjsRequires(window);
 			module.exports = factory(window, window.document);
 		}
 	}
@@ -11971,7 +11974,7 @@ function dom(input) {
  * @returns true if an HTML element was passed in
  */
 function element(input) {
-    return typeof input === 'object' && input.nodeName;
+    return input && typeof input === 'object' && input.nodeName;
 }
 /**
  * Check if a value is empty or not. Note that a string with `-` is considered
@@ -12462,7 +12465,7 @@ function ajax(optionsIn) {
                 // noop
             }
         }
-        if (statusText === 'success') {
+        if (statusText === 'success' || statusText === 'nocontent') {
             callback(options.success, responseData, statusText, xhr);
         }
         else {
@@ -20561,7 +20564,7 @@ const ext = {
      * Software version
      *  @type string
      */
-    version: '3.1.4'
+    version: '3.1.5'
 };
 //
 // Backwards compatibility. Alias to pre 1.10 Hungarian notation counter parts
@@ -21230,8 +21233,10 @@ register('ready()', function (fn) {
             fn.call(api);
         }
         else {
-            this.on('init.dt.DT', function () {
-                fn.call(api);
+            this.on('init.dt.DT', function (e, s) {
+                if (ctx.includes(s)) {
+                    fn.call(api);
+                }
             });
         }
     });
@@ -22498,20 +22503,25 @@ function selectRows(settings, selector, opts) {
             }
         }
         // ID selector. Want to always be able to select rows by id, regardless
-        // of if the tr element has been created or not, so can't rely upon
-        // jQuery here - hence a custom implementation. This does not match
-        // Sizzle's fast selector or HTML4 - in HTML5 the ID can be anything,
-        // but to select it using a CSS selector engine (like Sizzle or
-        // querySelect) it would need to need to be escaped for some characters.
-        // DataTables simplifies this for row selectors since you can select
-        // only a row. A # indicates an id any anything that follows is the id -
-        // unescaped.
+        // of if the tr element has been created or not, so can't rely upon the
+        // DOM here - hence a custom implementation. In HTML5 the ID can be
+        // anything, but to select it using a CSS selector engine it would need
+        // to need to be escaped for some characters. DataTables simplifies this
+        // for row selectors since you can select only a row. A # indicates an
+        // id any anything that follows is the id - unescaped.
         if (typeof sel === 'string') {
             if (sel.charAt(0) === '#') {
                 // get row index from id
                 var rowObj = settings.ids[sel.replace(/^#/, '')];
                 if (rowObj !== undefined) {
                     return [rowObj.idx];
+                }
+                // If it was a basic ID selector, and it didn't match, in the
+                // above, then return here, as it won't match at all. Note that
+                // this check is slightly less restrictive than CSS IDs, in that
+                // it allows a leading digit or dash to be used.
+                if (sel.match(/^#[a-zA-Z0-9_-]*$/)) {
+                    return [];
                 }
                 // need to fall through to selector in case there is DOM id that
                 // matches
@@ -24201,19 +24211,22 @@ const DataTable = function (selector, options) {
     if (factory(selector, options)) {
         return DataTable;
     }
-    // Allow access to the API from the core class
-    this.api = () => {
-        return new Api(selector);
-    };
     // Backwards compatibility with this "class" being exposed as
     // `$().dataTable()`. We can't simply provide that as a wrapper, as there
     // are properties on this class which are expected to be exposed.
     if (typeof this.jquery === 'string') {
+        let els = this.toArray();
         // Typescript doesn't like the `return api` from the constructor, but is
         // it valid Javascript, and allows backwards compatibility, hence the any
-        new DataTable(this.toArray(), selector); // note argument shift
+        new DataTable(els, selector); // note argument shift
+        // jQuery specific api method
+        this.api = () => new Api(els);
         return this;
     }
+    // Allow access to the API from the core class
+    this.api = () => {
+        return new Api(selector);
+    };
     var emptyInit = options === undefined;
     let tableEls = Dom.s(selector);
     let len = tableEls.count();
@@ -24657,13 +24670,6 @@ return DataTable;
 		});
 	}
 	else if (typeof exports === 'object') {
-		// CommonJS
-		var cjsRequires = function (root) {
-			if (! root.DataTable) {
-				require('datatables.net')(root);
-			}
-		};
-
 		if (typeof window === 'undefined') {
 			module.exports = function (root) {
 				if (! root) {
@@ -24671,14 +24677,20 @@ return DataTable;
 					// root. This will give an error otherwise
 					root = window;
 				}
+				
+				var DataTable = root.DataTable ?
+					root.DataTable :
+					require('datatables.net')(root);
 
-				cjsRequires(root);
-				return factory(root, root.document, root.DataTable);
+				return factory(root, root.document, DataTable);
 			};
 		}
 		else {
-			cjsRequires(window);
-			module.exports = factory(window, window.document, window.DataTable);
+			var DataTable = window.DataTable ?
+				window.DataTable :
+				require('datatables.net');
+
+			module.exports = factory(window, window.document, DataTable);
 		}
 	}
 	else {
