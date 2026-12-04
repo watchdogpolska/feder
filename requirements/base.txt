@@ -37,11 +37,11 @@ django-autocomplete-light==5.0.0
 # django-ajax-datatable replaced by a jQuery-free fork targeting DataTables.net v3
 # (Python-side API is unchanged; only the JS it ships and its DataTables
 # dependency changed - see MIGRATE_FROM_V4_TO_V1_CHECKLIST.rst in the fork)
-git+https://github.com/PiotrIw/django-ajax-datatables.net.v3.git@v1.0.0
+git+https://github.com/PiotrIw/django-ajax-datatables.net.v3.git@v1.3.0
 django-tinymce==5.0.0
 
 # django-tinycontent is not supported anymore so watchdog maintained fork is used
-git+https://github.com/watchdogpolska/django-tinycontent.git@v1.0.1
+git+https://github.com/watchdogpolska/django-tinycontent.git@v2.2.1
 
 django-formtools==2.7
 django-mptt==0.22.0
