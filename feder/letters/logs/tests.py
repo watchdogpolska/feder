@@ -2,6 +2,7 @@ import hashlib
 import inspect
 import json
 import os
+from unittest.mock import patch
 
 # vcrpy 8.1.1 tries to subclass aiohttp.streams.AsyncStreamReaderMixin which was
 # removed in aiohttp 3.10. Restore it as a no-op mixin so the import doesn't blow up.
@@ -13,9 +14,10 @@ try:
 except ImportError:
     pass
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.encoding import force_str
+from requests.exceptions import ReadTimeout
 from vcr import VCR
 
 from feder.cases.factories import CaseFactory
@@ -26,6 +28,7 @@ from feder.letters.factories import (
 )
 from feder.letters.logs.factories import LogRecordFactory, get_emaillabs_row
 from feder.letters.logs.models import STATUS, EmailLog, LogRecord
+from feder.letters.logs.tasks import update_sent_letter_status
 from feder.letters.logs.utils import get_emaillabs_client
 from feder.main.tests import PermissionStatusMixin
 from feder.users.factories import UserFactory
@@ -76,6 +79,13 @@ my_vcr = VCR(
 
 
 class EmailLabsClientTestCase(TestCase):
+    @override_settings(APP_MODE="DEMO")
+    @patch("requests.Session.send", side_effect=ReadTimeout)
+    def test_status_update_sets_request_timeouts(self, send):
+        with self.assertRaises(ReadTimeout):
+            update_sent_letter_status.now()
+        self.assertEqual(send.call_args.kwargs["timeout"], (5, 30))
+
     @my_vcr.use_cassette()
     def test_get_emails(self):
         client = get_emaillabs_client(per_page=20)

@@ -18,7 +18,9 @@ class EmailLabsClient:
         url = urljoin(self.API_URI, "emails")
         kwargs["sort"] = kwargs.get("sort", "created_at")
         kwargs["limit"] = kwargs.get("limit", self.per_page)
-        response = self.s.get(url, params=OrderedDict(sorted(kwargs.items())))
+        response = self.s.get(
+            url, params=OrderedDict(sorted(kwargs.items())), timeout=(5, 30)
+        )
         response.raise_for_status()
         return response.json()["data"]
 
