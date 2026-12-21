@@ -29,7 +29,7 @@ lxml==6.1.3
 
 
 # Your custom requirements go here
-cryptography==50.0.2
+cryptography==51.0.1
 django-filter==26.2
 # dal_alight backend (v5.0.0+) drops the select2/jQuery dependency entirely
 django-autocomplete-light==5.0.0
